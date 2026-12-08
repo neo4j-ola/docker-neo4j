@@ -33,7 +33,7 @@ public class StubPluginHelper {
         VersionsJsonEntry(String neo4j, String jar) {
             this.neo4j = neo4j;
             this._testing = "SNAPSHOT";
-            this.jar = "http://host.testcontainers.internal:3000/" + jar;
+            this.jar = "http://host.testcontainers.internal:" + HttpServerTestExtension.CONTAINER_PORT + "/" + jar;
         }
     }
 

@@ -63,6 +63,8 @@
 				<configuration>
 					<groups>${profile.include}</groups>
 					<excludedGroups>${profile.exclude}</excludedGroups>
+					<!-- Forks run test classes in parallel; tests use the fork number to pick a free port -->
+					<argLine>-Dfork.number=${surefire.forkNumber}</argLine>
 				</configuration>
 			</plugin>
 			<plugin>

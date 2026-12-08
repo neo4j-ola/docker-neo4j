@@ -3,16 +3,27 @@ package com.neo4j.docker.utils;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
+import java.util.Map;
 import org.junit.jupiter.api.extension.AfterEachCallback;
 import org.junit.jupiter.api.extension.BeforeEachCallback;
 import org.junit.jupiter.api.extension.ExtensionContext;
+import org.testcontainers.Testcontainers;
 
 /**
  * Runs a HTTP Server with to allow integration testing
  */
 public class HttpServerTestExtension implements AfterEachCallback, BeforeEachCallback {
-    public final int PORT = 3000;
+    /** The port containers connect to (host.testcontainers.internal:3000); the neo4j images hard-code it. */
+    public static final int CONTAINER_PORT = 3000;
+    // Surefire forks run test classes in parallel on one network namespace, so each fork needs its own local port.
+    // fork.number is set from the surefire argLine in pom.xml.
+    public final int PORT = CONTAINER_PORT + Integer.getInteger("fork.number", 1) - 1;
     private HttpServer server;
+
+    /** Makes this server reachable from containers as host.testcontainers.internal:{@link #CONTAINER_PORT}. */
+    public void exposeToContainers() {
+        Testcontainers.exposeHostPorts(Map.of(PORT, CONTAINER_PORT));
+    }
 
     @Override
     public void beforeEach(ExtensionContext extensionContext) throws Exception {
