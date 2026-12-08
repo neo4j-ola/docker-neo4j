@@ -4,6 +4,7 @@ import com.github.dockerjava.api.DockerClient;
 import com.github.dockerjava.api.command.CreateContainerCmd;
 import com.github.dockerjava.api.model.Bind;
 import com.neo4j.docker.utils.DatabaseIO;
+import com.neo4j.docker.utils.LogCapture;
 import com.neo4j.docker.utils.Neo4jVersion;
 import com.neo4j.docker.utils.SetContainerUser;
 import com.neo4j.docker.utils.TemporaryFolderManager;
@@ -147,6 +148,7 @@ public class TestMounting {
     @Test
     void canDumpConfig_errorsWithoutConfMount() throws Exception {
         try (GenericContainer container = setupBasicContainer(false, false)) {
+            LogCapture capture = LogCapture.attachTo(container);
             container.setWaitStrategy(
                     Wait.forLogMessage(".*Config Dumped.*", 1).withStartupTimeout(Duration.ofSeconds(30)));
             container.setStartupCheckStrategy(new OneShotStartupCheckStrategy());
@@ -155,7 +157,7 @@ public class TestMounting {
                     ContainerLaunchException.class,
                     () -> container.start(),
                     "Did not error when dump config requested without mounted /conf folder");
-            String stderr = container.getLogs(OutputFrame.OutputType.STDERR);
+            String stderr = capture.stderr();
             Assertions.assertTrue(stderr.endsWith(
                     "You must mount a folder to /conf so that the configuration file(s) can be dumped to there.\n"));
         }
